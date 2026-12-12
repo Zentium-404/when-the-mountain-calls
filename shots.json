@@ -1,0 +1,5 @@
+[
+  { "name": "01-crossing.png", "note": "region 1 fresh run: map, clue, HUD, journal" },
+  { "name": "02-loadout.png", "note": "pack and equip loadout with gear tradeoffs" },
+  { "name": "03-field-guide.png", "note": "the ? field guide overlay" }
+]

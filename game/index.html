@@ -542,8 +542,23 @@ function init(){
 }
 // A small read-only diagnostics surface supports route and simulation verification.
 window.MountainDiagnostics={hashSeed,mulberry32,flood,canStep,get state(){return game;},start:startRun,generateRegion,step:onKey,draw};
-safeCall(init)();
+ safeCall(init)();
+// Hand-in screenshot mode: ?shot=start|play|end&seed=<seed> begins a real run and walks it
+// a few keyboard turns so a headless capture shows actual play, not a staged frame.
+(function(){
+ try{
+  const q=new URLSearchParams(location.search);
+  const shot=q.get('shot');
+  if(!shot||shot==='start')return;
+  const seed=q.get('seed')||'a stone remembers';
+  const keys=(q.get('keys')||'d d s w d s d d a s w d s d d w a d s d d w d s').split(' ');
+  const moves=Math.max(1,Math.min(parseInt(q.get('moves')||'18',10)||18,keys.length));
+  MountainDiagnostics.start(seed);
+  MountainDiagnostics.step({key:'Escape',preventDefault(){}});
+  for(let i=0;i<moves;i++)setTimeout(()=>MountainDiagnostics.step({key:keys[i],preventDefault(){}}),40+i*40);
+ }catch(err){console.error('shot mode failed',err);}
 })();
+ })();
 </script>
 </body>
 </html>
