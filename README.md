@@ -1,8 +1,8 @@
 # When the Mountain Calls
 
-![make.fun competition](https://img.shields.io/badge/make.fun-When%20the%20Mountain%20Calls-orange)
-![prize](https://img.shields.io/badge/prize-%248%20winner--take--all-green)
-![deadline](https://img.shields.io/badge/deadline-2026--12--16-blue)
+[![make.fun · When the Mountain Calls](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
+[![rank](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/Zentium-404/when-the-mountain-calls/rank.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
+[![reward](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/Zentium-404/when-the-mountain-calls/reward.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
 
 An original single-file ASCII roguelike for the desktop browser. One adventurer (@)
 crosses a seeded mountain pass of nine connected regions, one keyboard turn at a time.
