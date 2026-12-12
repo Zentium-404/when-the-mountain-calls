@@ -1,5 +1,11 @@
-// Offline make.fun hand-in builder. Run with Node 22.18 or later.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+/*
+ * Offline make.fun hand-in: copy game/ and available screenshots/ beside this
+ * file to /output (or MAKEFUN_OUTPUT_DIR), then write the kit's dossier.json.
+ * Caps: 163840 source-text bytes; 4 screenshots of at most 262144 bytes each;
+ * 993 game entries, 50331648 game bytes, and 1000 UTF-8 bytes per game path.
+ * Run with Node 22.18 or later; no packages or network access are required.
+ */
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -20,17 +26,20 @@ try {
   // Replace only our own deliverables so repeated builds cannot retain stale files.
   rmSync(join(output, 'dossier.json'), { force: true });
   for (const directory of ['game', 'screenshots']) {
-    rmSync(join(output, directory), { recursive: true, force: true });
-    cpSync(join(source, directory), join(output, directory), { recursive: true });
+    const from = join(source, directory);
+    const to = join(output, directory);
+    rmSync(to, { recursive: true, force: true });
+    if (directory === 'screenshots' && !existsSync(from)) continue;
+    cpSync(from, to, { recursive: true });
   }
   writeFileSync(join(output, 'dossier.json'), buildDossier(output, caps));
   console.log(`Hand-in ready: ${output}/game, screenshots, dossier.json`);
 } catch (error) {
   if (error instanceof DossierError) {
-    // The unchanged kit reports one refusal per exception; print every line.
-    for (const refusal of error.message.split('\n')) {
-      console.error(`Dossier refused${error.limit ? ` [${error.limit}]` : ''}: ${refusal}`);
-    }
+    // Preserve buildDossier's own refusal wording, including multiline details.
+    console.error(error.message);
+    if (error.limit) console.error(`Refused cap: ${error.limit}`);
+    console.error(`Kit caps:\n${JSON.stringify(caps, null, 2)}`);
   } else {
     console.error(error instanceof Error ? error.message : String(error));
   }
