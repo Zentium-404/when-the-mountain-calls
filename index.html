@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101817">
+<title>When the Mountain Calls</title>
+<style>
+:root{color-scheme:dark;--bg:#101817;--panel:#16201f;--line:#34423d;--ink:#dedecb;--dim:#98a69c;--gold:#e4bc76;--red:#f58d7f;--ice:#93d8de;--green:#b2d9a0}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:var(--bg);color:var(--ink);font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}button,input{font:inherit}button{background:#23302b;color:var(--ink);border:1px solid #506053;padding:10px 17px;cursor:pointer}button:hover,button:focus-visible{background:#34453a;border-color:var(--gold);outline:none}input{color:var(--ink);background:#0e1514;border:1px solid #596459;padding:12px;width:100%;outline:none}input:focus{border-color:var(--gold)}
+header{height:69px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 28px;gap:16px}header h1{font-size:18px;letter-spacing:2px;margin:0;font-weight:500}header h1 span{color:var(--gold)}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--dim);text-transform:uppercase}.head-right{display:flex;align-items:center;gap:20px;color:var(--dim);font-size:12px}.head-right button{padding:6px 11px}
+main{height:calc(100% - 69px);display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:20px;padding:20px 24px;max-width:1550px;margin:auto}.map-panel{min-width:0;min-height:0;display:flex;flex-direction:column}.map-top{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;padding:0 0 12px;gap:8px}.map-top strong{color:var(--gold);font-weight:400}#map-wrap{position:relative;flex:1;min-height:0;border:1px solid var(--line);background:#0c1212;display:flex;align-items:center;justify-content:center}canvas{display:block;max-width:100%;max-height:100%;image-rendering:pixelated}.map-bottom{color:var(--dim);font-size:11px;margin-top:11px;display:flex;justify-content:space-between;gap:8px}.map-bottom b{color:var(--ink);font-weight:400}.legend{margin-top:12px;font-size:11px;line-height:1.8;color:var(--dim)}.legend span{display:inline-block;margin-right:15px}.legend b{color:var(--gold)}
+aside{min-height:0;display:flex;flex-direction:column;gap:12px;font-size:12px}.box{border:1px solid var(--line);background:var(--panel);padding:12px 14px}.section-title{color:var(--dim);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}.stats{display:flex;justify-content:space-between;gap:12px}.stats strong{font-size:22px;font-weight:400}.stats .hp{color:var(--red)}.stats .energy{color:var(--ice)}.meter{height:3px;background:#303b35;margin:6px 0 10px}.meter div{height:100%;background:var(--red)}#energybar{background:var(--ice)}#gear{border-top:1px solid var(--line);padding-top:8px;line-height:1.9}.muted{color:var(--dim)}#quest-title{color:var(--gold);font-size:13px;margin-bottom:5px}#clue{color:var(--ice);margin-top:8px;font-size:11px}#pack{line-height:1.65}.pack-row{display:flex;justify-content:space-between;gap:8px}.pack-row .equipped{color:var(--green)}#intents{min-height:52px;line-height:1.6}#intents .intent{color:var(--red)}.log-box{flex:1;min-height:116px;overflow:hidden}#log{font-size:11px;line-height:1.65}#log div{border-bottom:1px solid #28322d;padding:3px 0}#log div:first-child{color:var(--ink)}#log div:not(:first-child){color:#9da99d}.seed-line{font-size:10px;color:var(--dim);overflow-wrap:anywhere}#seed-hud{color:var(--gold)}
+.overlay{position:fixed;inset:0;background:#08100fec;display:flex;align-items:center;justify-content:center;z-index:5;padding:24px}.overlay[hidden]{display:none}.dialog{width:min(760px,100%);max-height:95vh;overflow:auto;background:#17211e;border:1px solid #5e6b56;padding:32px 38px;box-shadow:0 25px 120px #0008}.dialog h2{font-weight:400;color:var(--gold);font-size:30px;line-height:1.2;margin:12px 0 18px;letter-spacing:1px}.dialog p{color:#b9c4b7}.dialog .lead{font-size:14px}.mountain-art{color:#9eafa2;font-size:12px;line-height:1.2;margin:20px 0;white-space:pre;text-align:center}.actions{display:flex;gap:10px;margin-top:17px;flex-wrap:wrap}.primary{border-color:var(--gold);color:var(--gold)}.field-label{display:block;color:var(--dim);font-size:11px;margin:20px 0 8px;letter-spacing:1px}.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12px}.help-grid p{margin:4px 0 12px}.help-grid b{color:var(--gold)}.item-option{border:1px solid var(--line);padding:9px 12px;margin:8px 0;cursor:pointer}.item-option:hover,.item-option.selected{border-color:var(--gold);background:#253129}.item-option strong{font-weight:400;color:var(--gold)}.item-option small{display:block;color:var(--dim);font-size:11px;margin-top:3px}.dialog-foot{font-size:11px;color:var(--dim);margin-top:18px}.result-stat{color:var(--ice);line-height:2}.fatal{color:var(--red)}
+@media(max-height:780px){main{padding-top:12px;padding-bottom:12px;gap:14px}aside{gap:8px}.box{padding:8px 12px}.stats strong{font-size:19px}.log-box{min-height:100px}#log{line-height:1.4}.legend{margin-top:7px}header{height:55px}main{height:calc(100% - 55px)}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 285px;padding-left:12px;padding-right:12px;gap:12px}header{padding:0 14px}.head-right .eyebrow{display:none}aside{font-size:11px}.box{padding:8px 10px}.legend{font-size:10px}.dialog{padding:24px}.map-bottom{font-size:10px}}
+</style>
+</head>
+<body>
+<header><h1>WHEN THE <span>MOUNTAIN</span> CALLS</h1><div class="head-right"><span class="eyebrow">Nine passes. One crossing.</span><button id="help-button" aria-label="Help">? Help</button><button id="new-button">New run</button></div></header>
+<main>
+ <section class="map-panel" aria-label="Mountain map">
+  <div class="map-top"><strong id="region-name">THE MOUNTAIN IS WAITING</strong><span id="turn-hud">TURN 0 · EXIT SEALED</span></div>
+  <div id="map-wrap"><canvas id="map" aria-label="ASCII mountain map. Use keyboard to play."></canvas></div>
+  <div class="map-bottom"><span><b>WASD / arrows / HJKL</b> move · <b>YUBN</b> diagonals</span><span><b>Shift</b> run · <b>.</b> wait · <b>?</b> help</span></div>
+  <div class="legend"><span><b>@</b> you</span><span><b>^</b> ridge</span><span><b>~</b> ice</span><span><b>%</b> scree</span><span><b>+</b> choke</span><span><b>"</b> snow</span><span><b>$</b> relic</span><span><b>&</b> altar</span><span><b>A</b> fire</span><span><b>></b> exit</span></div>
+ </section>
+ <aside>
+  <div class="box"><div class="section-title">The walker</div><div class="stats"><div><strong class="hp" id="hp">24 / 24</strong><div class="muted">health</div></div><div><strong class="energy" id="energy">12 / 12</strong><div class="muted">energy</div></div></div><div class="meter"><div id="hpbar"></div></div><div class="meter"><div id="energybar"></div></div><div id="gear">Weapon · bare hands<br>Tool · none</div></div>
+  <div class="box"><div class="section-title" id="quest-region">Region 1 / 9</div><div id="quest-title">Answer the call</div><div id="quest-body">Begin a crossing to receive your first true clue.</div><div id="clue"></div></div>
+  <div class="box"><div class="section-title">Pack · <span id="pack-count">0 / 6</span> <span class="muted">[i] inspect · [e] equip</span></div><div id="pack"></div></div>
+  <div class="box"><div class="section-title">Visible intentions · next enemy turn</div><div id="intents" class="muted">No footsteps yet.</div></div>
+  <div class="box log-box"><div class="section-title">Mountain journal</div><div id="log"></div></div>
+  <div class="seed-line">SEED <span id="seed-hud">—</span> · <span id="cleared-hud">0 regions cleared</span></div>
+ </aside>
+</main>
+<div id="overlay" class="overlay" hidden><div id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></div></div>
+<script>
+/* When the Mountain Calls — an original, deterministic, single-file game.
+   Simulation never uses wall-clock time. Visual rendering never consumes RNG. */
+(() => {
+'use strict';
+const W=49,H=29,MAX_HP=24,MAX_ENERGY=12;
+const $=id=>document.getElementById(id);
+const canvas=$('map'),ctx=canvas.getContext('2d');
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
+const MOVES={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],h:[-1,0],j:[0,1],k:[0,-1],l:[1,0],y:[-1,-1],u:[1,-1],b:[-1,1],n:[1,1]};
+const REGIONS=['The Listening Gate','Blueglass Hollow','The Needle Traverse','Choir of Stones','The White Orchard','The Bent Horizon','The Bellless Shrine','The Last Teeth','The Unnamed Summit'];
+const BOSS_NAMES=['Old Split-Horn','The Blueglass Widow','The Needle Warden','Gravel-Song','The Orchard Eater','Crooked Crown','The Bell Thief','Mother of Teeth','The Last Echo'];
+const ITEMS={
+ buckler:{name:'Iron buckler',slot:'tool',glyph:']',color:'#c0c7b1',desc:'Blocks the first hit each turn. Heavy: moves cost +1 energy; running stride is only 1.'},
+ staff:{name:"Walker's staff",slot:'weapon',glyph:'/',color:'#d5bd8e',desc:'2 damage, reach 2 in a straight line. On ice, each attack breaks stance: your next movement slips, even with crampons.'},
+ knife:{name:"Widow's knife",slot:'weapon',glyph:')',color:'#f1b0a0',desc:'1 damage; +5 when you strike from behind an enemy’s committed facing.'},
+ crampons:{name:"Climber's crampons",slot:'tool',glyph:']',color:'#94dbd1',desc:'No ice slipping; climb ridges from either side. Doubles your scree noise.'},
+ lantern:{name:'Damp lantern',slot:'tool',glyph:'o',color:'#e7d687',desc:'Sight radius +2 (8 → 10). Its glow wakes sleepers within 5 tiles rather than 2.'},
+ feather:{name:'Roc feather',slot:'tool',glyph:'*',color:'#daaff0',desc:'At 6 HP or less, move away from all awake enemies for no enemy turn. Once per region; costs no energy.'},
+ charm:{name:'Blessed charm',slot:'tool',glyph:';',color:'#a5ecb7',desc:'Carry it to touch a cursed altar. Carrying it costs 1 HP every 10 turns, even unequipped.'},
+ food:{name:'Morsel',slot:'food',glyph:'+',color:'#b7d797',desc:'Eat [f] for +7 HP and +3 energy. Eating takes a turn. Morsels stack in one pack slot.'}
+};
+let game=null,modal=null,selected=0,pending=null,view=null,tile=20;
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hashSeed(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+function randomSeed(){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0].toString(36);}catch(_){return String(Date.now());}}
+const key=(x,y)=>y*W+x;
+const inside=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1;
+const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+const sign=Math.sign;
+function rand(n){return Math.floor(game.rng()*n);}
+function say(text){game.log.unshift(text);game.log=game.log.slice(0,6);}
+function terrain(x,y){return inside(x,y)?game.map[y][x]:'#';}
+function enemyAt(x,y){return game.enemies.find(e=>e.hp>0&&e.x===x&&e.y===y);}
+function groundAt(x,y){return game.ground.filter(i=>i.x===x&&i.y===y);}
+function has(id){return game.pack.some(i=>i.id===id);}
+function tool(id){return game.tool===id;}
+function walkable(map,x,y){return inside(x,y)&&map[y][x]!=='#';}
+function canStep(map,x,y,nx,ny,crampons=false){
+ if(!walkable(map,nx,ny))return false;
+ const dx=nx-x,dy=ny-y;
+ if(dx&&dy&&(!walkable(map,x+dx,y)||!walkable(map,x,y+dy)))return false;
+ // Ridges have a southern cliff face. Their northern approach is climbable.
+ if(map[ny][nx]==='^'&&map[y][x]!=='^'&&dy<0&&!crampons)return false;
+ return true;
+}
+function flood(map,start){
+ const seen=new Set([key(start.x,start.y)]),queue=[start];
+ for(let j=0;j<queue.length;j++){const p=queue[j];for(const [dx,dy] of DIRS){const x=p.x+dx,y=p.y+dy,k=key(x,y);if(!seen.has(k)&&canStep(map,p.x,p.y,x,y)){seen.add(k);queue.push({x,y});}}}
+ return {seen,points:queue};
+}
+function corridor(map,a,b,protectedCells){
+ let x=a.x,y=a.y;const horizontal=rand(2)===0;
+ const stamp=()=>{map[y][x]='.';protectedCells.add(key(x,y));};stamp();
+ const horizontalLeg=()=>{while(x!==b.x){x+=sign(b.x-x);stamp();}};
+ const verticalLeg=()=>{while(y!==b.y){y+=sign(b.y-y);stamp();}};
+ if(horizontal){horizontalLeg();verticalLeg();}else{verticalLeg();horizontalLeg();}
+}
+function generateRegion(index){
+ const spawn={x:3,y:22+rand(3)},exit={x:44+rand(2),y:3+rand(4)};
+ const goal={x:12+rand(29),y:4+rand(18)},charm={x:7+rand(14),y:5+rand(14)};
+ if(charm.x===goal.x&&charm.y===goal.y)charm.x=goal.x===20?19:20;
+ const camp={x:6+rand(7),y:19+rand(5)};
+ if((camp.x===goal.x&&camp.y===goal.y)||(camp.x===charm.x&&camp.y===charm.y))camp.x=6;
+ // Three quest families change emphasis along the crossing, but never have a fixed cycle.
+ const weights=index<3?['relic','relic','curse','beast']:index<6?['relic','curse','beast','beast']:['curse','beast','relic','curse'];
+ const questType=weights[rand(weights.length)];
+ let map,accepted;
+ for(let attempt=0;attempt<16;attempt++){
+  map=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>x===0||y===0||x===W-1||y===H-1?'#':game.rng()<.44?'#':'.'));
+  for(let pass=0;pass<3;pass++){
+   const next=map.map(row=>row.slice());
+   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let walls=0;for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++)if((xx||yy)&&map[y+yy][x+xx]==='#')walls++;next[y][x]=walls>=5?'#':walls<=2?'.':map[y][x];}
+   map=next;
+  }
+  const safe=new Set();
+  // Pass routes are always carved before any actor or quest object is placed.
+  corridor(map,spawn,camp,safe);corridor(map,camp,goal,safe);corridor(map,goal,exit,safe);corridor(map,camp,charm,safe);
+  for(const p of [spawn,camp,goal,exit,charm])for(let y=p.y-1;y<=p.y+1;y++)for(let x=p.x-1;x<=p.x+1;x++)if(inside(x,y)){map[y][x]='.';safe.add(key(x,y));}
+  const themes=index%3===0?['%','^','"','~']:index%3===1?['~','"','^','%']:['^','%','~','"'];
+  for(let patch=0;patch<36;patch++){
+   const cx=2+rand(W-4),cy=2+rand(H-4),r=1+rand(3),glyph=themes[rand(themes.length)];
+   for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(inside(x,y)&&map[y][x]!== '#'&&!safe.has(key(x,y))&&Math.hypot(x-cx,y-cy)<r+.4)map[y][x]=glyph;
+  }
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(map[y][x]==='.'&&((map[y-1][x]==='#'&&map[y+1][x]==='#')||(map[y][x-1]==='#'&&map[y][x+1]==='#')))map[y][x]='+';
+  accepted=flood(map,spawn);
+  if([exit,goal,charm,camp].every(p=>accepted.seen.has(key(p.x,p.y))))break;
+  if(attempt===15)throw new Error('Mountain route acceptance failed.');
+ }
+ game.map=map;game.spawn=spawn;game.exit=exit;game.camp=camp;game.campFuel=3;game.goal=goal;game.charmSpot=charm;
+ game.player.x=spawn.x;game.player.y=spawn.y;game.player.stanceBroken=false;
+ game.enemies=[];game.ground=[];game.seen=new Set();game.fov=new Set();game.regionTurn=0;game.featherUsed=false;game.questDone=false;game.quest={type:questType,name:BOSS_NAMES[index]};
+ map[exit.y][exit.x]='>';map[camp.y][camp.x]='A';
+ if(questType==='relic')map[goal.y][goal.x]='$';
+ if(questType==='curse'){map[goal.y][goal.x]='&';if(!has('charm'))game.ground.push({id:'charm',x:charm.x,y:charm.y,count:1});}
+ // Verify the final terrain, not just the intermediate carving. These use the
+ // walker's ordinary movement rules, including cliffs and diagonal corners.
+ const finalRoutes=flood(map,spawn);
+ for(const [label,p] of [['exit',exit],['quest goal',goal],['campfire',camp],['blessing',charm]]){
+  if(!finalRoutes.seen.has(key(p.x,p.y)))throw new Error(`Unreachable ${label} in region ${index+1}.`);
+ }
+ if(map[exit.y][exit.x]!=='>')throw new Error('Exit overwritten by an objective.');
+ if(questType==='relic'&&map[goal.y][goal.x]!=='$')throw new Error('Relic overwritten.');
+ if(questType==='curse'&&map[goal.y][goal.x]!=='&')throw new Error('Altar overwritten.');
+ game.routeChecks={reachable:finalRoutes.seen.size,exit:true,goal:true,charm:true,camp:true};
+ const occupied=new Set([spawn,camp,goal,exit,charm].map(p=>key(p.x,p.y)));
+ function spot(minDistance=0){
+  const candidates=accepted.points.filter(p=>!occupied.has(key(p.x,p.y))&&dist(p,spawn)>=minDistance&&terrain(p.x,p.y)!=='^');
+  if(!candidates.length)throw new Error('Not enough reachable mountain space.');
+  const p=candidates[rand(candidates.length)];occupied.add(key(p.x,p.y));return p;
+ }
+ // A mountain is populated only after its flood-fill has passed acceptance.
+ const loot=['food','food','food','crampons','lantern','knife','feather','buckler','staff'];
+ for(let i=0;i<7;i++){const p=spot();const id=i<3?'food':loot[3+rand(loot.length-3)];game.ground.push({...p,id,count:id==='food'?2:1});}
+ if(questType==='beast')spawnEnemy('boss',goal,true);
+ const kinds=['ram','warden','wolf'];
+ for(let i=0;i<4+Math.floor(index/3);i++){const p=spot(9);spawnEnemy(kinds[rand(3)],p,false);}
+ const relative=compass(spawn,goal);
+ const objective=questType==='relic'?'the lost relic':questType==='curse'?'the cursed altar':BOSS_NAMES[index];
+ game.clue=`True clue: ${objective} waits ${relative} of your arrival, ${goal.y<H/2?'beneath the upper crags':'among the lower shelves'}.`;
+ if(questType==='curse')game.clue+=has('charm')?' Your pack already holds the blessing.':` The blessing lies ${compass(spawn,charm)} of your arrival.`;
+ say(`Region ${index+1}: ${REGIONS[index]}. ${questType==='relic'?'Recover the relic.':questType==='curse'?'Find the charm; touch the altar.':`Drive out ${BOSS_NAMES[index]}.`}`);
+ updateVisibility();planAll();
+}
+function compass(a,b){const dx=b.x-a.x,dy=b.y-a.y;return (Math.abs(dy)>2?(dy<0?'north':'south'):'')+(Math.abs(dx)>2?(Math.abs(dy)>2?'-':'')+(dx>0?'east':'west'):'')||'nearby';}
+function spawnEnemy(kind,p,boss){
+ const data=kind==='ram'?{name:'Crag ram',glyph:'r',hp:7,damage:4,color:'#e1ba82'}:kind==='warden'?{name:'Stone warden',glyph:'w',hp:9,damage:5,color:'#edaa99'}:kind==='wolf'?{name:'Snow wolf',glyph:'s',hp:5,damage:2,color:'#c6cde1'}:{name:game.quest.name,glyph:'B',hp:14+Math.floor(game.region/3)*2,damage:5,color:'#ff8b87'};
+ game.enemies.push({...p,...data,maxHP:data.hp,kind,boss,awake:boss,stun:0,snowRest:0,facing:[0,1],intent:null});
+}
+function startRun(seed){
+ seed=String(seed||randomSeed()).trim()||randomSeed();
+ game={seed,seed32:hashSeed(seed),rng:mulberry32(hashSeed(seed)),region:0,cleared:0,turn:0,status:'playing',player:{x:3,y:24,hp:MAX_HP,energy:MAX_ENERGY,stanceBroken:false},pack:[{id:'staff',count:1},{id:'buckler',count:1},{id:'food',count:3}],weapon:'staff',tool:'buckler',log:[],blocked:false,cause:'',kills:0,noise:0};
+ closeModal();generateRegion(0);say('The pass opens behind you. There is no way back.');draw();
+}
+function lineCells(x0,y0,x1,y1){
+ const cells=[];let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;
+ while(x0!==x1||y0!==y1){let e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}cells.push({x:x0,y:y0});}return cells;
+}
+function sight(a,b){const line=lineCells(a.x,a.y,b.x,b.y);return line.slice(0,-1).every(p=>terrain(p.x,p.y)!=='#');}
+function updateVisibility(){
+ const p=game.player,r=tool('lantern')?10:8;game.fov=new Set();
+ for(let y=Math.max(1,p.y-r);y<=Math.min(H-2,p.y+r);y++)for(let x=Math.max(1,p.x-r);x<=Math.min(W-2,p.x+r);x++)if(Math.hypot(x-p.x,y-p.y)<=r+.3&&sight(p,{x,y})){const k=key(x,y);game.fov.add(k);game.seen.add(k);}
+}
+function visible(e){return game.fov.has(key(e.x,e.y));}
+function wakeEnemies(noise=0){
+ const p=game.player,glow=tool('lantern')?5:2;
+ for(const e of game.enemies)if(e.hp>0&&!e.awake&&((dist(p,e)<=glow&&sight(p,e))||dist(p,e)<=noise)){
+  e.awake=true;if(visible(e))say(`${e.name} wakes. It must first choose an intent.`);
+ }
+}
+function aligned(a,b){return a.x===b.x||a.y===b.y||Math.abs(a.x-b.x)===Math.abs(a.y-b.y);}
+function meleeReach(a,b){
+ if(dist(a,b)>1)return false;
+ const dx=b.x-a.x,dy=b.y-a.y;
+ return sight(a,b)&&(!dx||!dy||(terrain(a.x+dx,a.y)!=='#'&&terrain(a.x,a.y+dy)!=='#'));
+}
+function planEnemy(e){
+ if(e.hp<=0)return;
+ if(e.stun>0){e.intent={type:'stunned',symbol:'z',label:`stunned · ${e.stun} turns`};return;}
+ if(!e.awake){e.intent={type:'sleep',symbol:'z',label:'sleeping'};return;}
+ if(e.snowRest){e.intent={type:'snowrest',symbol:'<',label:'deep snow · catching breath'};return;}
+ const p=game.player,d=dist(e,p);
+ if(e.kind==='wolf'&&e.hp<=2&&d<=2){e.intent={type:'retreat',symbol:'<',label:'retreat',dx:sign(e.x-p.x),dy:sign(e.y-p.y)};return;}
+ if(e.kind==='ram'&&d>=2&&d<=7&&aligned(e,p)&&sight(e,p)){
+  e.facing=[sign(p.x-e.x),sign(p.y-e.y)];e.intent={type:'charge',symbol:'!',label:'charge · locked lane',dx:e.facing[0],dy:e.facing[1]};return;
+ }
+ if((e.kind==='warden'||e.boss)&&meleeReach(e,p)){
+  e.facing=[sign(p.x-e.x),sign(p.y-e.y)];e.intent={type:'windup',symbol:'?',label:'wind-up · marking your square',target:{x:p.x,y:p.y}};return;
+ }
+ if(meleeReach(e,p)){e.facing=[sign(p.x-e.x),sign(p.y-e.y)];e.intent={type:'attack',symbol:'x',label:'strike · adjacent',target:{x:p.x,y:p.y}};return;}
+ if(d>14){e.intent={type:'watch',symbol:'.',label:'listening'};return;}
+ // A deterministic local path search routes enemies around corners and cliff faces.
+ const first=pathStep(e,p);
+ if(first){e.facing=[first.x-e.x,first.y-e.y];e.intent={type:'move',symbol:':',label:'advance',dx:first.x-e.x,dy:first.y-e.y};}
+ else e.intent={type:'watch',symbol:'.',label:'blocked'};
+}
+function pathStep(e,target){
+ const queue=[{x:e.x,y:e.y,first:null}],seen=new Set([key(e.x,e.y)]);
+ for(let i=0;i<queue.length&&i<900;i++){
+  const q=queue[i];if(dist(q,target)<=1&&q.first)return q.first;
+  // Sort toward target; stable numeric tie-break means no simulation randomness.
+  const dirs=DIRS.map(([dx,dy],i)=>({dx,dy,i,d:Math.hypot(q.x+dx-target.x,q.y+dy-target.y)})).sort((a,b)=>a.d-b.d||a.i-b.i);
+  for(const {dx,dy} of dirs){const x=q.x+dx,y=q.y+dy,k=key(x,y);if(seen.has(k)||!canStep(game.map,q.x,q.y,x,y)||enemyAt(x,y)|| (x===target.x&&y===target.y))continue;seen.add(k);queue.push({x,y,first:q.first||{x,y}});}
+ }
+ return null;
+}
+function planAll(){for(const e of game.enemies)planEnemy(e);}
+function defense(a,b){return terrain(a.x,a.y)==='^'&&terrain(b.x,b.y)!=='^'?2:0;}
+function hurtPlayer(amount,source,attacker=null){
+ if(game.status!=='playing')return;
+ if(attacker&&tool('buckler')&&!game.blocked){game.blocked=true;say(`Iron buckler blocks ${source}'s hit.`);return;}
+ const damage=Math.max(1,amount-(attacker?defense(game.player,attacker):0));game.player.hp-=damage;say(`${source}: −${damage} HP.`);
+ if(game.player.hp<=0){game.player.hp=0;game.cause=source;game.status='dead';}
+}
+function hurtEnemy(e,amount,label){
+ const damage=Math.max(1,amount-defense(e,game.player));e.hp-=damage;say(`${label} hits ${e.name} for ${damage}.`);
+ if(e.hp<=0){game.kills++;say(`${e.name} falls.`);if(e.boss)completeQuest();}
+}
+function moveEnemy(e,dx,dy){
+ const nx=e.x+dx,ny=e.y+dy;
+ if(!canStep(game.map,e.x,e.y,nx,ny)||enemyAt(nx,ny)||(nx===game.player.x&&ny===game.player.y))return false;
+ e.x=nx;e.y=ny;
+ if(terrain(nx,ny)==='~'){
+  const sx=nx+dx,sy=ny+dy;
+  if(canStep(game.map,nx,ny,sx,sy)&&!enemyAt(sx,sy)&&!(sx===game.player.x&&sy===game.player.y)){e.x=sx;e.y=sy;}
+ }
+ if(terrain(e.x,e.y)==='"')e.snowRest=1;
+ return true;
+}
+function enemyTurn(){
+ for(const e of game.enemies){
+  if(game.status!=='playing')break;
+  if(e.hp<=0)continue;
+  if(e.stun>0){e.stun--;continue;}
+  const intent=e.intent;
+  // A newly awakened sleeper has no committed attack; it gets one planning turn.
+  if(!e.awake||!intent||intent.type==='sleep')continue;
+  if(intent.type==='snowrest'){e.snowRest=0;e.intent=null;continue;}
+  if(intent.type==='windup'){
+   e.intent={type:'slam',symbol:'!',label:'heavy strike · locked square',target:intent.target};continue;
+  }
+  if(intent.type==='slam'){
+   if(game.player.x===intent.target.x&&game.player.y===intent.target.y&&meleeReach(e,game.player))hurtPlayer(e.damage,e.name,e);
+   else if(visible(e))say(`${e.name}'s heavy blow finds only snow.`);
+   e.intent={type:'recover',symbol:'<',label:'recovering · safe to flank'};continue;
+  }
+  if(intent.type==='recover'){e.intent=null;continue;}
+  if(intent.type==='attack'){
+   if(meleeReach(e,game.player))hurtPlayer(e.damage,e.name,e);
+  }else if(intent.type==='charge'){
+   let crashed=false;
+   for(let stride=0;stride<W;stride++){
+    const x=e.x+intent.dx,y=e.y+intent.dy;
+    if(!canStep(game.map,e.x,e.y,x,y)) {crashed=true;break;}
+    if(enemyAt(x,y))break;
+    if(game.player.x===x&&game.player.y===y){hurtPlayer(e.damage,e.name+' charge',e);break;}
+    e.x=x;e.y=y;
+    if(terrain(x,y)==='"'){e.snowRest=1;break;}
+   }
+   if(crashed){e.stun=2;if(visible(e))say(`${e.name} crashes into the crags! Stunned for 2 turns.`);}
+  }else if(intent.type==='move'||intent.type==='retreat')moveEnemy(e,intent.dx,intent.dy);
+  e.intent=null;
+ }
+ game.enemies=game.enemies.filter(e=>e.hp>0);
+}
+function finishTurn(noise=0){
+ game.turn++;game.regionTurn++;game.blocked=false;
+ wakeEnemies(noise);enemyTurn();
+ if(game.status==='playing'&&has('charm')&&game.turn%10===0)hurtPlayer(1,'The blessed charm’s cold');
+ updateVisibility();
+ if(game.status==='playing'){
+  wakeEnemies(0);
+  // Preserve committed second-stage attacks and recovery; all other intents are refreshed.
+  for(const e of game.enemies)if(!e.intent||!['slam','recover'].includes(e.intent.type))planEnemy(e);
+ }
+ draw();if(game.status==='dead')showResult(false);
+}
+function afford(cost){if(game.player.energy<cost){say(`Need ${cost} energy. Wait [.] to catch your breath (+4).`);draw();return false;}game.player.energy-=cost;return true;}
+function retreatIsFree(dx,dy){
+ if(!tool('feather')||game.featherUsed||game.player.hp>6)return false;
+ const awake=game.enemies.filter(e=>e.awake&&e.hp>0&&dist(e,game.player)<=10);
+ return awake.length>0&&awake.every(e=>dist({x:game.player.x+dx,y:game.player.y+dy},e)>dist(game.player,e));
+}
+function attack(e){
+ if(!afford(2))return false;
+ let amount=3,label='Your hands';
+ if(game.weapon==='staff'){amount=2;label='Your staff';if(terrain(game.player.x,game.player.y)==='~'){game.player.stanceBroken=true;say('Your staff breaks your ice stance. Next step will slip.');}}
+ if(game.weapon==='knife'){
+  amount=1;label='Your knife';const vx=game.player.x-e.x,vy=game.player.y-e.y;
+  if(vx*e.facing[0]+vy*e.facing[1]<0){amount+=5;label='Your backstab';}
+ }
+ hurtEnemy(e,amount,label);finishTurn(1);return true;
+}
+function playerStep(dx,dy,run=false){
+ const p=game.player,nx=p.x+dx,ny=p.y+dy;
+ const adjacent=enemyAt(nx,ny);
+ if(adjacent){if(meleeReach(p,adjacent))attack(adjacent);else{say('A crag blocks your attack. Step around the corner.');draw();}return;}
+ if(game.weapon==='staff'){
+  const far=enemyAt(p.x+2*dx,p.y+2*dy);
+  if(far&&canStep(game.map,p.x,p.y,nx,ny)&&meleeReach({x:nx,y:ny},far)&&sight(p,far)){attack(far);return;}
+ }
+ if(!canStep(game.map,p.x,p.y,nx,ny,tool('crampons'))){
+  say(terrain(nx,ny)==='^'?'The ridge’s south face is sheer. Approach from the north, or equip crampons.':'The crags block that step.');draw();return;
+ }
+ const free=!run&&retreatIsFree(dx,dy),heavy=tool('buckler');
+ const cost=(run?3:1)+(heavy?1:0)+(terrain(nx,ny)==='"'?1:0);
+ if(!free&&!afford(cost))return;
+ const steps=run&&!heavy?2:1;let noise=run?7:0;
+ for(let step=0;step<steps;step++){
+  const x=p.x+dx,y=p.y+dy;
+  if(!canStep(game.map,p.x,p.y,x,y,tool('crampons'))||enemyAt(x,y))break;
+  // If the second running step reaches deep snow, pay its extra movement energy.
+  if(step>0&&terrain(x,y)==='"'){if(p.energy<1)break;p.energy--;}
+  const fromIce=terrain(p.x,p.y)==='~';p.x=x;p.y=y;
+  if(terrain(x,y)==='%')noise=Math.max(noise,tool('crampons')?12:6);
+  if((terrain(x,y)==='~'||(fromIce&&p.stanceBroken))&&(!tool('crampons')||p.stanceBroken)){
+   const sx=x+dx,sy=y+dy;
+   if(canStep(game.map,x,y,sx,sy,tool('crampons'))&&!enemyAt(sx,sy)){p.x=sx;p.y=sy;say('You slide one extra tile.');if(terrain(sx,sy)==='%')noise=Math.max(noise,tool('crampons')?12:6);}
+   else say('Your slide stops against an obstacle.');
+  }
+  p.stanceBroken=false;
+  if(terrain(p.x,p.y)==='"'||terrain(p.x,p.y)==='~'||terrain(p.x,p.y)==='&')break;
+ }
+ describeGround();
+ if(terrain(p.x,p.y)==='&')touchAltar();
+ if(free){game.featherUsed=true;say('The roc feather carries your retreat. Time holds its breath.');updateVisibility();draw();}
+ else finishTurn(noise);
+}
+function describeGround(){
+ const p=game.player,items=groundAt(p.x,p.y);
+ if(items.length)say(`Here: ${items.map(i=>ITEMS[i.id].name+(i.count>1?' ×'+i.count:'')).join(', ')}. [g] take.`);
+ const t=terrain(p.x,p.y);
+ if(t==='$')say('The lost relic is beneath your feet. [g] recover.');
+ if(t==='A')say(`Campfire: wait [.] for warmth (+3 HP). ${game.campFuel} embers remain.`);
+ if(t==='>')say(game.questDone?'The pass is open. [>] cross.':'The pass is sealed. Complete the region’s quest.');
+}
+function completeQuest(){if(game.questDone)return;game.questDone=true;game.cleared++;say('The mountain answers. Quest complete; the pass opens.');}
+function touchAltar(){
+ if(game.quest.type!=='curse'||game.questDone)return;
+ if(has('charm')){completeQuest();game.map[game.goal.y][game.goal.x]='.';say('Your blessing silences the altar. The charm remains cold.');}
+ else say('The altar recoils. Carry a blessed charm to break this curse.');
+}
+function getItem(){
+ const p=game.player,t=terrain(p.x,p.y);
+ if(t==='$'&&game.quest.type==='relic'&&!game.questDone){if(!afford(1))return;game.map[p.y][p.x]='.';completeQuest();finishTurn();return;}
+ if(t==='&'&&!game.questDone){if(!has('charm')){say('Find and carry the blessed charm first.');draw();return;}if(!afford(1))return;touchAltar();finishTurn();return;}
+ const items=groundAt(p.x,p.y);
+ if(!items.length){say('Nothing here to take.');draw();return;}
+ if(items.length>1){pending={items};showGroundChoice();return;}
+ takeItem(items[0]);
+}
+function takeItem(item,replace=-1){
+ const stack=item.id==='food'?game.pack.find(i=>i.id==='food'):null;
+ if(!stack&&game.pack.length>=6&&replace<0){pending={item};showPack('pickup');return;}
+ if(!afford(1))return;
+ if(replace>=0&&!stack)dropAt(replace);
+ if(stack)stack.count+=item.count;else game.pack.push({id:item.id,count:item.count});
+ game.ground.splice(game.ground.indexOf(item),1);say(`Packed ${ITEMS[item.id].name}${item.count>1?' ×'+item.count:''}.`);closeModal();finishTurn();
+}
+function dropAt(index){
+ const item=game.pack[index];if(!item)return;
+ if(game.weapon===item.id)game.weapon=null;if(game.tool===item.id)game.tool=null;
+ game.ground.push({...item,x:game.player.x,y:game.player.y});game.pack.splice(index,1);say(`Dropped ${ITEMS[item.id].name}.`);
+}
+function dropItem(index){if(!game.pack[index]||!afford(1))return;dropAt(index);closeModal();finishTurn();}
+function equipItem(index){
+ const item=game.pack[index];if(!item)return;
+ const data=ITEMS[item.id];if(data.slot==='food'){eat();return;}
+ if(!afford(1))return;
+ const slot=data.slot;game[slot]=game[slot]===item.id?null:item.id;
+ say(game[slot]?`Equipped ${data.name}.`:`Unequipped ${data.name}.`);closeModal();finishTurn();
+}
+function eat(){
+ const item=game.pack.find(i=>i.id==='food');if(!item){say('Your pack has no morsels.');draw();return;}
+ if(game.player.hp===MAX_HP&&game.player.energy===MAX_ENERGY){say('You are already fed and rested.');draw();return;}
+ if(!afford(1))return;const before=game.player.hp;game.player.hp=Math.min(MAX_HP,game.player.hp+7);game.player.energy=Math.min(MAX_ENERGY,game.player.energy+3);item.count--;
+ if(!item.count)game.pack.splice(game.pack.indexOf(item),1);say(`A morsel: +${game.player.hp-before} HP, +3 energy.`);closeModal();finishTurn();
+}
+function waitTurn(){
+ game.player.energy=Math.min(MAX_ENERGY,game.player.energy+4);
+ if(terrain(game.player.x,game.player.y)==='A'&&game.campFuel>0){game.campFuel--;const before=game.player.hp;game.player.hp=Math.min(MAX_HP,game.player.hp+3);say(`An ember warms you: +${game.player.hp-before} HP. ${game.campFuel} left.`);}
+ else say('You breathe. +4 energy.');finishTurn();
+}
+function crossExit(){
+ if(terrain(game.player.x,game.player.y)!=='>'){say('Find the pass-through exit [>].');draw();return;}
+ if(!game.questDone){say('The mountain will not let you pass until its debt is settled.');draw();return;}
+ if(!afford(1))return;
+ // Crossing is a turn: enemies get their committed action before the next map.
+ finishTurn();if(game.status!=='playing')return;
+ if(game.region===8){game.status='won';showResult(true);draw();return;}
+ game.region++;game.player.hp=Math.min(MAX_HP,game.player.hp+5);game.player.energy=MAX_ENERGY;generateRegion(game.region);say('A sheltered crossing restores 5 HP and all energy.');draw();
+}
+function intentCells(e){
+ if(!e.intent)return [];
+ const i=e.intent;
+ if(i.type==='charge'){
+  const cells=[];let x=e.x,y=e.y;
+  for(let n=0;n<W;n++){const nx=x+i.dx,ny=y+i.dy;if(!canStep(game.map,x,y,nx,ny))break;cells.push({x:nx,y:ny});x=nx;y=ny;}return cells;
+ }
+ if(['windup','slam','attack'].includes(i.type))return [i.target];
+ return [];
+}
+function draw(){
+ if(!ctx)return;
+ const wrap=$('map-wrap'),tw=Math.floor(wrap.clientWidth/W),th=Math.floor(wrap.clientHeight/H);
+ tile=Math.max(6,Math.min(tw,th,26));const cw=tile*W,ch=tile*H;
+ const ratio=Math.min(window.devicePixelRatio||1,2);
+ if(canvas.width!==Math.floor(cw*ratio)||canvas.height!==Math.floor(ch*ratio)){canvas.width=Math.floor(cw*ratio);canvas.height=Math.floor(ch*ratio);canvas.style.width=cw+'px';canvas.style.height=ch+'px';}
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#0c1212';ctx.fillRect(0,0,cw,ch);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.floor(tile*.79)}px ui-monospace, Consolas, monospace`;
+ if(!game){drawPreview();return;}
+ const fg={'#':'#a0b4a3','.':'#71877e','^':'#d9c49a','~':'#97dce4','%':'#bcb395','+':'#d7caaf','"':'#d7dfdc','>':game.questDone?'#b8f2a1':'#ac766b','A':'#ffc675','$':'#ffe098','&':'#c7a1ed'};
+ const bg={'#':'#23332e','^':'#302f24','~':'#172f34','%':'#292b23','+':'#302c24','"':'#222e2e','A':'#36291e','$':'#39311c','&':'#2d2336'};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const k=key(x,y);if(!game.seen.has(k))continue;
+  const seen=game.fov.has(k),t=game.map[y][x];ctx.globalAlpha=seen?1:.27;
+  if(bg[t]){ctx.fillStyle=bg[t];ctx.fillRect(x*tile,y*tile,tile,tile);}
+  ctx.fillStyle=fg[t]||fg['.'];ctx.fillText(t,x*tile+tile/2,y*tile+tile/2+.5);
+ }ctx.globalAlpha=1;
+ // Danger is shown beneath actors, with the intent still visible on each actor tile.
+ for(const e of game.enemies)if(visible(e)&&e.awake)for(const p of intentCells(e))if(game.fov.has(key(p.x,p.y))){ctx.fillStyle=e.intent.type==='windup'?'#e4bd7627':'#f0766e40';ctx.fillRect(p.x*tile,p.y*tile,tile,tile);ctx.strokeStyle=e.intent.type==='windup'?'#b7944e':'#d5776f';ctx.strokeRect(p.x*tile+2,p.y*tile+2,tile-4,tile-4);}
+ for(const item of game.ground)if(game.fov.has(key(item.x,item.y))){ctx.fillStyle='#233528';ctx.fillRect(item.x*tile,item.y*tile,tile,tile);ctx.fillStyle=ITEMS[item.id].color;ctx.fillText(ITEMS[item.id].glyph,item.x*tile+tile/2,item.y*tile+tile/2+.5);}
+ for(const e of game.enemies)if(visible(e)){
+  ctx.fillStyle=e.awake?'#492b28':'#2d3030';ctx.fillRect(e.x*tile,e.y*tile,tile,tile);ctx.fillStyle=e.awake?e.color:'#a7aaa0';ctx.fillText(e.glyph,e.x*tile+tile*.4,e.y*tile+tile*.53);
+  ctx.font=`bold ${Math.max(8,Math.floor(tile*.46))}px ui-monospace, Consolas, monospace`;ctx.fillStyle=e.intent&&e.intent.type==='stunned'?'#93d8de':'#fff1c6';ctx.fillText(e.intent?e.intent.symbol:':',e.x*tile+tile*.8,e.y*tile+tile*.25);ctx.font=`${Math.floor(tile*.79)}px ui-monospace, Consolas, monospace`;
+ }
+ const p=game.player;ctx.fillStyle='#e6c786';ctx.fillRect(p.x*tile,p.y*tile,tile,tile);ctx.fillStyle='#122019';ctx.font=`bold ${Math.floor(tile*.85)}px ui-monospace, Consolas, monospace`;ctx.fillText('@',p.x*tile+tile/2,p.y*tile+tile/2+.5);
+ updateHUD();
+}
+function drawPreview(){
+ ctx.fillStyle='#35483e';const lines=['            /\\             ','     /\\    /  \\    /\\       ','    /  \\__/ ^  \\__/  \\      ',' __/ ^      /\\       ^ \\__  ','/      ^   /  \\   ^       \\ '];
+ lines.forEach((line,i)=>{ctx.fillText(line,canvas.clientWidth/2,canvas.clientHeight/2+(i-2)*tile);});
+}
+function updateHUD(){
+ const p=game.player;$('hp').textContent=`${p.hp} / ${MAX_HP}`;$('energy').textContent=`${p.energy} / ${MAX_ENERGY}`;
+ $('hpbar').style.width=p.hp/MAX_HP*100+'%';$('energybar').style.width=p.energy/MAX_ENERGY*100+'%';
+ $('gear').innerHTML=`<span class="muted">Weapon</span> · ${escape(game.weapon?ITEMS[game.weapon].name:'bare hands')}<br><span class="muted">Tool</span> · ${escape(game.tool?ITEMS[game.tool].name:'none')}${tool('feather')?` <span class="muted">(${game.featherUsed?'spent':'ready'})</span>`:''}${p.stanceBroken?'<br><span class="fatal">Ice stance broken</span>':''}`;
+ $('region-name').textContent=`${String(game.region+1).padStart(2,'0')} / ${REGIONS[game.region].toUpperCase()}`;
+ $('turn-hud').textContent=`TURN ${game.turn} · EXIT ${game.questDone?'OPEN':'SEALED'}`;$('quest-region').textContent=`Region ${game.region+1} / 9 · ${game.questDone?'debt settled':'debt outstanding'}`;
+ $('quest-title').textContent=game.quest.type==='relic'?'Recover the lost relic':game.quest.type==='curse'?'Break the shelf-curse':`Drive out ${game.quest.name}`;
+ $('quest-body').textContent=game.questDone?'The exit [>] is open. Stand on it and press > to cross.':game.quest.type==='relic'?'Find $, stand over it, and recover it with [g].':game.quest.type==='curse'?`Carry the blessed charm [;], then touch the altar [&]. ${has('charm')?'Blessing carried.':'Blessing not yet found.'}`:'Slay the named beast [B]. Read its marked strikes; attack during recovery.';
+ $('clue').textContent=game.clue;$('pack-count').textContent=`${game.pack.length} / 6`;
+ $('pack').innerHTML=game.pack.map((item,i)=>`<div class="pack-row"><span>${i+1}. ${escape(ITEMS[item.id].name)}${item.count>1?' ×'+item.count:''}</span><span class="equipped">${game.weapon===item.id?'W':game.tool===item.id?'T':''}</span></div>`).join('')||'<span class="muted">An empty pack.</span>';
+ const enemies=game.enemies.filter(visible).sort((a,b)=>dist(a,p)-dist(b,p));
+ $('intents').innerHTML=enemies.length?enemies.map(e=>`<div><span class="intent">${escape(e.glyph+' '+(e.intent?e.intent.symbol:':'))}</span> ${escape(e.name)} <span class="muted">${e.hp}/${e.maxHP} · ${escape(e.intent?e.intent.label:'advance')}</span></div>`).join(''):'<span class="muted">No enemies in sight.</span>';
+ $('log').innerHTML=game.log.map(text=>`<div>${escape(text)}</div>`).join('');$('seed-hud').textContent=game.seed;$('cleared-hud').textContent=`${game.cleared} regions cleared`;
+}
+function openModal(type,html){modal=type;$('dialog').innerHTML=html;$('overlay').hidden=false;}
+function closeModal(){modal=null;pending=null;$('overlay').hidden=true;}
+function showNewRun(){
+ openModal('new',`<div class="eyebrow">An original mountain roguelike</div><h2 id="dialog-title">When the<br>Mountain Calls</h2><p class="lead">A mountain does not ask for strength. It asks what you are willing to carry.</p><pre class="mountain-art">                 /\\
+        /\\      /  \\       /\\
+       /  \\____/ ^  \\_____/  \\
+   ___/       /\\       ^      \\___
+  /     @    /  \\     . . . >     \\</pre><p>Cross nine seeded passes. Settle one debt in each: recover a relic, lift a curse, or drive out a named beast. Every threat shows its next move. Survive by choosing yours.</p><label class="field-label" for="seed-input">SEED · any word or number · leave blank for random</label><input id="seed-input" maxlength="80" placeholder="e.g. a stone remembers" autocomplete="off" spellcheck="false"><div class="actions"><button class="primary" id="begin-button">Begin crossing ↵</button><button id="random-button">Random seed</button>${game&&game.status==='playing'?'<button id="resume-button">Resume · Esc</button>':''}</div><div class="dialog-foot">Keyboard first · ? for field guide · no saves, no second lives<br>Same seed → same mountain, quests, loot, and starting encounters.</div>`);
+ $('begin-button').onclick=()=>startRun($('seed-input').value);$('random-button').onclick=()=>{$('seed-input').value=randomSeed();$('seed-input').focus();};if($('resume-button'))$('resume-button').onclick=()=>{closeModal();draw();};$('seed-input').focus();
+}
+function showHelp(){
+ openModal('help',`<div class="eyebrow">Field guide · time is paused</div><h2 id="dialog-title">Read the mountain.</h2><div class="help-grid"><div><b>Hands & feet</b><p>Arrows / WASD / HJKL: move or bump-attack.<br>Y U B N: diagonals. No corner-cutting.<br>Shift + direction: run two tiles (3 energy + noise). Buckler limits it to one.<br>. / Space: wait, +4 energy.<br>G: take; I: inspect pack; E: equip.<br>F: eat a morsel (+7 HP, +3 energy).<br>&gt;: cross an open exit. Esc: close menus.</p><b>Committed intentions</b><p><b>:</b> advance · <b>x</b> adjacent attack<br><b>?</b> wind-up; <b>!</b> heavy strike next turn<br><b>!</b> ram charge on a locked straight lane<br><b>&lt;</b> retreat / recovery · <b>z</b> asleep / stunned<br>Letters are enemies; corner glyphs show intent. Colored squares mark the danger. Heavy blows strike the marked square, even if you move. Dodge a ram sideways: it hits the wall and loses two turns.</p></div><div><b>The ground has teeth</b><p><b>~</b> ice slides both sides one extra tile.<br><b>^</b> ridge: +2 defense versus lower ground. South face cannot be climbed northward without crampons; approach from north.<br><b>%</b> scree: noise wakes sleepers within 6 tiles (12 with crampons).<br><b>+</b> choke: narrow passages isolate enemies. Green + on a dark green tile is food.<br><b>"</b> deep snow: 2 movement energy, stops a running stride for both sides.<br><b>A</b> fire: wait to heal 3 HP, three embers.<br><b>#</b> impassable crag.</p><b>Travel light</b><p>Six pack slots. Only one weapon and one tool can be equipped. Gear swapping, taking, dropping, and eating take a turn. Bare hands hit for 3; staff hits for 2 at range 2; knife hits for 1, or 6 from behind. A carried charm chills you every tenth turn. Crossing restores 5 HP and all energy. Your true clue describes coordinates relative to your arrival.</p></div></div><div class="actions"><button id="close-help" class="primary">Return · ? / Esc</button></div>`);
+ $('close-help').onclick=()=>{closeModal();if(!game)showNewRun();draw();};
+}
+function showPack(type='inventory'){
+ selected=Math.min(selected,Math.max(0,game.pack.length-1));
+ const pickup=type==='pickup',equip=type==='equip';
+ const title=pickup?'The pack is full.':equip?'Choose your loadout.':'What you carry.';
+ const note=pickup?`Take ${ITEMS[pending.item.id].name} by dropping one carried item here. Esc leaves the pickup on the ground.`:equip?'Press a number to equip / unequip. One weapon + one tool. Each swap costs a turn.':'Select 1–6, then E equip / unequip, D drop, F eat. Browsing costs no time.';
+ const items=game.pack.map((item,i)=>`<div class="item-option ${i===selected?'selected':''}" data-index="${i}" tabindex="0"><strong>${i+1}. ${escape(ITEMS[item.id].name)}${item.count>1?' ×'+item.count:''} ${game.weapon===item.id?'[weapon]':game.tool===item.id?'[tool]':''}</strong><small>${escape(ITEMS[item.id].desc)}</small></div>`).join('');
+ // Keep pending pickup across the redraw of this modal.
+ openModal(type,`<div class="eyebrow">Pack ${game.pack.length} / 6 · time is paused</div><h2 id="dialog-title">${title}</h2><p>${escape(note)}</p>${items||'<p>Your pack is empty.</p>'}<div class="actions">${!pickup?'<button id="pack-equip">Equip / unequip [e]</button><button id="pack-drop">Drop [d]</button><button id="pack-eat">Eat [f]</button>':''}<button id="pack-close">Close · Esc</button></div><div class="dialog-foot">Bare hands are always available. Dropped gear stays on this region’s ground.</div>`);
+ document.querySelectorAll('.item-option').forEach(el=>{el.onclick=()=>choosePack(Number(el.dataset.index));el.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();choosePack(Number(el.dataset.index));}};});
+ $('pack-close').onclick=()=>{closeModal();draw();};if(!pickup){$('pack-equip').onclick=()=>equipItem(selected);$('pack-drop').onclick=()=>dropItem(selected);$('pack-eat').onclick=eat;}
+}
+function choosePack(index){
+ if(!game.pack[index])return;
+ if(modal==='pickup'){takeItem(pending.item,index);return;}
+ if(modal==='equip'){equipItem(index);return;}
+ selected=index;showPack('inventory');
+}
+function showGroundChoice(){
+ openModal('ground',`<div class="eyebrow">At your feet · time is paused</div><h2 id="dialog-title">Choose a pickup.</h2>${pending.items.map((item,i)=>`<div class="item-option" data-ground="${i}"><strong>${i+1}. ${escape(ITEMS[item.id].name)} ×${item.count}</strong><small>${escape(ITEMS[item.id].desc)}</small></div>`).join('')}<p class="dialog-foot">Press a number to take an item. Esc to leave everything here.</p>`);
+ document.querySelectorAll('[data-ground]').forEach(el=>el.onclick=()=>takeItem(pending.items[Number(el.dataset.ground)]));
+}
+function showResult(won){
+ openModal('result',`<div class="eyebrow">${won?'The mountain has let you go':'A name left in the snow'}</div><h2 id="dialog-title">${won?'You crossed the<br>unnamed summit.':'The call falls silent.'}</h2><p>${won?'Beyond the ninth pass, the wind no longer speaks in your voice. You set down your pack. For the first time, the horizon is just a horizon.':`Your crossing ended in ${escape(REGIONS[game.region])}. Cause of death: <span class="fatal">${escape(game.cause)}</span>.`}</p><div class="result-stat">Regions cleared · ${game.cleared} / 9<br>Turns walked · ${game.turn}<br>Enemies driven out · ${game.kills}<br>Seed · ${escape(game.seed)}<br>Seed hash · ${game.seed32}</div><div class="actions"><button class="primary" id="result-new">New run · Enter</button><button id="result-retry">Retry this seed [r]</button></div><div class="dialog-foot">${won?'Nine debts settled. One life carried through.':'Permadeath. A new walker may take the same path, but this life is over.'}</div>`);
+ $('result-new').onclick=showNewRun;$('result-retry').onclick=()=>startRun(game.seed);
+}
+function onKey(ev){
+ const raw=ev.key,k=raw.length===1?raw.toLowerCase():raw;
+ if(modal==='new'){
+  if(raw==='Enter'){ev.preventDefault();startRun($('seed-input').value);}
+  else if(raw==='Escape'&&game&&game.status==='playing'){ev.preventDefault();closeModal();draw();}
+  return;
+ }
+ if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+ if(modal){
+  if(['Escape','?'].includes(raw)){ev.preventDefault();if(modal==='result'){if(raw==='?')showHelp();return;}closeModal();if(!game)showNewRun();else if(game.status!=='playing')showResult(game.status==='won');draw();return;}
+  if(modal==='result'){if(raw==='Enter'){ev.preventDefault();showNewRun();}else if(k==='r'){ev.preventDefault();startRun(game.seed);}return;}
+  if(modal==='help')return;
+  ev.preventDefault();const digit=Number(k)-1;
+  if(/^[1-6]$/.test(k)){
+   if(modal==='ground'){if(pending.items[digit])takeItem(pending.items[digit]);}
+   else choosePack(digit);return;
+  }
+  if(modal==='inventory'||modal==='equip'){
+   if(k==='e'||raw==='Enter')equipItem(selected);else if(k==='d')dropItem(selected);else if(k==='f')eat();else if(k==='i'){closeModal();draw();}
+  }return;
+ }
+ if(raw==='?'){ev.preventDefault();showHelp();return;}
+ if(!game||game.status!=='playing')return;
+ const action=MOVES[k]||MOVES[raw];
+ if(action){ev.preventDefault();playerStep(action[0],action[1],ev.shiftKey);}
+ else if(k==='.'||raw===' '||k==='5'){ev.preventDefault();waitTurn();}
+ else if(k==='g'){ev.preventDefault();getItem();}
+ else if(k==='i'||k==='e'){ev.preventDefault();selected=0;showPack(k==='e'?'equip':'inventory');}
+ else if(k==='f'){ev.preventDefault();eat();}
+ else if(raw==='>'){ev.preventDefault();crossExit();}
+}
+function safeCall(fn){return function(...args){try{return fn(...args);}catch(err){console.error(err);if(game){say('A mountain fault interrupted that action. Reload to begin again.');}openModal('error',`<h2 id="dialog-title">A fault in the pass</h2><p>${escape(err.message||'Unexpected error')}</p><button id="error-new">New run</button>`);$('error-new').onclick=showNewRun;}};}
+function init(){
+ if(!ctx)throw new Error('A canvas-capable browser is required.');
+ document.addEventListener('keydown',safeCall(onKey));window.addEventListener('resize',safeCall(draw));
+ $('help-button').onclick=safeCall(showHelp);$('new-button').onclick=safeCall(showNewRun);
+ draw();showNewRun();
+}
+// A small read-only diagnostics surface supports route and simulation verification.
+window.MountainDiagnostics={hashSeed,mulberry32,flood,canStep,get state(){return game;},start:startRun,generateRegion,step:onKey,draw};
+safeCall(init)();
+})();
+</script>
+</body>
+</html>
