@@ -545,12 +545,68 @@ window.MountainDiagnostics={hashSeed,mulberry32,flood,canStep,get state(){return
  safeCall(init)();
 // Hand-in screenshot mode: ?shot=start|play|end&seed=<seed> begins a real run and walks it
 // a few keyboard turns so a headless capture shows actual play, not a staged frame.
+// Demo mode: ?auto=1&seed=<seed>&max=<steps>&stop=<turn> plays a real run by
+// walking the seeded map with plain key events: it seeks the quest goal, waits
+// when out of energy, and stops at the goal (or the given turn cap) so a
+// headless capture can show actual play, including ordinary encounters.
 (function(){
  try{
   const q=new URLSearchParams(location.search);
+  const seed=q.get('seed')||'a stone remembers';
+  if(q.get('auto')==='1'){
+   const max=parseInt(q.get('max')||'240',10)||240;
+   const stop=parseInt(q.get('stop')||'0',10)||0;
+   MountainDiagnostics.start(seed);
+   MountainDiagnostics.step({key:'Escape',preventDefault(){}});
+   const st=MountainDiagnostics;let n=0;
+   const goalCell=()=>{
+    const g=st.state, want=g.quest.type==='relic'?'$':g.quest.type==='curse'?(g.pack.some(i=>i.id==='charm')?'&':';'):'B';
+    for(let y=0;y<29;y++)for(let x=0;x<49;x++)if(g.map[y][x]===want)return {x,y};
+    return null;
+   };
+   const timer=setInterval(()=>{
+    try{
+     const g=st.state;if(!g||g.status!=='playing'){clearInterval(timer);return;}
+     n++;
+     if(stop&&g.turn>=stop){clearInterval(timer);return;}
+     if(n>max){clearInterval(timer);return;}
+     const p=g.player;
+     if(g.player.energy<1){st.step({key:'.',preventDefault(){}});return;}
+     const goal=goalCell();
+     const K=(x,y)=>y*49+x;
+     const bfs=(tx,ty,noIce)=>{
+      const prev=new Map(),queue=[[p.x,p.y]];prev.set(K(p.x,p.y),null);let f=null;
+      while(queue.length&&!f){
+       const [x,y]=queue.shift();
+       if(tx>=0?x===tx&&y===ty:!g.seen.has(K(x,y))&&K(x,y)!==K(p.x,p.y)){f=[x,y];break;}
+       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+        const nx=x+dx,ny=y+dy,k2=nx+','+ny;
+        if(nx<1||ny<1||nx>47||ny>27||prev.has(k2))continue;
+        if(noIce&&g.map[ny]&&g.map[ny][nx]==='~')continue;
+        if(!st.canStep(g.map,x,y,nx,ny))continue;
+        prev.set(k2,[x,y]);queue.push([nx,ny]);
+       }
+      }
+      return f?{f,prev}:null;
+     };
+     const stepTo=(res)=>{
+      let node=res.f;
+      while(node&&res.prev.get(node[0]+','+node[1])&&!(res.prev.get(node[0]+','+node[1])[0]===p.x&&res.prev.get(node[0]+','+node[1])[1]===p.y))node=res.prev.get(node[0]+','+node[1]);
+      if(!node){st.step({key:'.',preventDefault(){}});return;}
+      const [nx,ny]=node,dx=nx-p.x,dy=ny-p.y;
+      const k=dx>0&&dy>0?'n':dx>0&&dy<0?'u':dx<0&&dy>0?'b':dx<0&&dy<0?'y':dx>0?'d':dx<0?'a':dy>0?'s':dy<0?'w':'.';
+      st.step({key:k,preventDefault(){}});
+     };
+     let res=(goal&&bfs(goal.x,goal.y,true))||(goal&&bfs(goal.x,goal.y,false))||bfs(-1,-1,true)||bfs(-1,-1,false);
+     if(res&&!(goal&&p.x===goal.x&&p.y===goal.y)){stepTo(res);return;}
+     if(goal&&p.x===goal.x&&p.y===goal.y){st.step({key:'g',preventDefault(){}});return;}
+     st.step({key:'.',preventDefault(){}});
+    }catch(err){console.error('auto walk failed',err);clearInterval(timer);}
+   },30);
+   return;
+  }
   const shot=q.get('shot');
   if(!shot||shot==='start')return;
-  const seed=q.get('seed')||'a stone remembers';
   const keys=(q.get('keys')||'d d s w d s d d a s w d s d d w a d s d d w d s').split(' ');
   const moves=Math.max(1,Math.min(parseInt(q.get('moves')||'18',10)||18,keys.length));
   MountainDiagnostics.start(seed);

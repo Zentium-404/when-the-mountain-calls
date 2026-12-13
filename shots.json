@@ -1,5 +1,18 @@
 [
-  { "name": "01-crossing.png", "note": "region 1 fresh run: map, clue, HUD, journal" },
-  { "name": "02-loadout.png", "note": "pack and equip loadout with gear tradeoffs" },
-  { "name": "03-field-guide.png", "note": "the ? field guide overlay" }
+  {
+    "name": "01-crossing.png",
+    "note": "region 1 settled: relic recovered, exit open, wide explored pass, sleepers in sight"
+  },
+  {
+    "name": "02-loadout.png",
+    "note": "pack and equip loadout with gear tradeoffs"
+  },
+  {
+    "name": "03-field-guide.png",
+    "note": "the ? field guide overlay"
+  },
+  {
+    "name": "04-encounter.png",
+    "note": "ordinary encounter: an advancing snow wolf with its intent shown, curse quest and clue in the sidebar"
+  }
 ]
